@@ -86,7 +86,7 @@ final class ProjectStore {
         guard let bookmark = UserDefaults.standard.data(forKey: Self.bookmarkKey) else { return }
         var stale = false
         guard let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &stale),
-              url.startAccessingSecurityScopedResource()  // kept for as long as the app runs
+              Self.startAccess(url)  // kept for as long as the app runs
         else {
             storageProblem = "Couldn't reach your projects folder, so projects on this \(Theme.device) are shown. Choose the folder again."
             projectLog.error("Couldn't open the chosen projects folder")
@@ -99,10 +99,16 @@ final class ProjectStore {
         folderName = url.lastPathComponent
     }
 
+    /// Asks for access to a folder picked in Files. On the Mac (not sandboxed)
+    /// the answer can be no although the folder is readable: then it's fine.
+    static func startAccess(_ url: URL) -> Bool {
+        url.startAccessingSecurityScopedResource() || FileManager.default.isReadableFile(atPath: url.path)
+    }
+
     /// Keeps projects in `url` (a folder picked in Files) from now on. With
     /// `moving`, the projects on this iPad are moved into it, after any saves.
     func useFolder(_ url: URL, moving: Bool) throws {
-        guard url.startAccessingSecurityScopedResource() else { throw CocoaError(.fileReadNoPermission) }
+        guard Self.startAccess(url) else { throw CocoaError(.fileReadNoPermission) }
         let bookmark = try url.bookmarkData()
         UserDefaults.standard.set(bookmark, forKey: Self.bookmarkKey)
         let local = Self.localRoot

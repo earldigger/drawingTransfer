@@ -23,7 +23,11 @@ enum Theme {
     /// Running on an iPhone (upright only): bars stack into rows, and a few
     /// iPad tools (the color tools, the Paint library) aren't offered yet.
     static let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+    #if targetEnvironment(macCatalyst)
+    static let device = "Mac"  // "on this Mac"
+    #else
     static let device = isPhone ? "iPhone" : "iPad"  // "on this iPhone"
+    #endif
 }
 
 extension View {

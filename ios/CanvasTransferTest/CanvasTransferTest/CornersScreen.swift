@@ -186,7 +186,7 @@ struct CornersScreen: View {
     }
 }
 
-/// One photo from Camera or Photos, through Adjust corners, to a new layer.
+/// One photo from Camera, Photos or Files, through Adjust corners, to a new layer.
 struct CaptureFlow: View {
     let canvasAspect: CGFloat
     let picked: UIImage?  // from Photos; nil = take one with the camera

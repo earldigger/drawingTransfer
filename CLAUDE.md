@@ -75,7 +75,12 @@ libdbus-1-3 are needed). Keep them passing.
 
 ## iPad app — open work
 
-- Nothing open.
+- **Mac (Catalyst) build** (Dec 2026, branch `claude/mac-catalyst`, written in a cloud
+  session, not yet compiled): for the owner's wall-mounted iMac (2017 iMac Pro, Intel,
+  macOS 15), opening iPad/iPhone projects from iCloud Drive. SUPPORTS_MACCATALYST on, no
+  sandbox; Mac camera = Continuity Camera / external / built-in; folder access tolerant
+  of a no from startAccessingSecurityScopedResource; minimum window; + → Files and image
+  drag-and-drop. Build on the iMac, fix what Xcode reports, then merge into `ios-test-app`.
 
 ## iPad app — done
 

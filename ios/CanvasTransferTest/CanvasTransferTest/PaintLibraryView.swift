@@ -76,7 +76,7 @@ struct PaintLibraryView: View {
         let none = paints.count - measured - standIn
         return VStack(alignment: .leading, spacing: 2) {  // wraps on a narrow screen
             Text("\(paints.count) paints · \(measured) measured · \(standIn) using a stand-in · \(none) without color data · ⚠ = can't be shown exactly on screen")
-            Text("Saved on this iPad · \(library.origin)")
+            Text("Saved on this \(Theme.device) · \(library.origin)")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .font(.caption).foregroundStyle(.secondary)

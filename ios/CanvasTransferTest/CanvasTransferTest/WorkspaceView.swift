@@ -2,8 +2,9 @@ import PencilKit
 import PhotosUI
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
-/// One photo on its way in, from Camera (`picked == nil`) or Photos.
+/// One photo on its way in, from Camera (`picked == nil`), Photos, Files or a drop.
 struct Capture: Identifiable {
     let id = UUID()
     let picked: UIImage?
@@ -22,6 +23,7 @@ struct WorkspaceView: View {
     @State private var capture: Capture? = nil
     @State private var showPhotos = false
     @State private var photoItem: PhotosPickerItem? = nil
+    @State private var showFiles = false
     @State private var transformOn = false
     @State private var transformMode = TransformMode.proportional
     @State private var transformStart: (id: UUID, quad: [CGPoint])? = nil  // for Cancel
@@ -144,6 +146,26 @@ struct WorkspaceView: View {
                 }
                 photoItem = nil
             }
+        }
+        .fileImporter(isPresented: $showFiles, allowedContentTypes: [.image]) { result in
+            // An image file, e.g. one saved from the web to the Desktop.
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+                capture = Capture(picked: image)
+            }
+        }
+        .onDrop(of: [.image], isTargeted: nil) { providers in
+            // An image dragged in from a browser or the Finder (or, on the iPad, another app).
+            guard capture == nil,
+                  let provider = providers.first(where: { $0.canLoadObject(ofClass: UIImage.self) })
+            else { return false }
+            provider.loadObject(ofClass: UIImage.self) { object, _ in
+                guard let image = object as? UIImage else { return }
+                DispatchQueue.main.async { capture = Capture(picked: image) }
+            }
+            return true
         }
         .onChange(of: session.selectedID) { old, id in
             if pencilOn { commitPencil(into: old) }  // strokes go into the layer they were drawn on
@@ -604,7 +626,7 @@ struct WorkspaceView: View {
                 }
                 .foregroundStyle(.white)
                 .accessibilityLabel("Gallery")
-                if Theme.isPhone { addButton.padding(.leading, 8) }  // + with Camera and Photos, beside home
+                if Theme.isPhone { addButton.padding(.leading, 8) }  // + with Camera, Photos and Files, beside home
                 Spacer()
                 Button { undo() } label: { Image(systemName: "arrow.uturn.backward").frame(width: 28, height: 44) }
                     .accessibilityLabel("Undo")
@@ -719,7 +741,7 @@ struct WorkspaceView: View {
     /// Which of the combined buttons has its pop-up open.
     enum ToolPopup { case add, shape, color }
 
-    /// + : Camera or Photos. Always in the top bar, so its pop-up opens below.
+    /// + : Camera, Photos or Files. Always in the top bar, so its pop-up opens below.
     private var addButton: some View {
         toolButton("plus", "Add an image", on: toolPopup == .add) {
             withAnimation(.snappy) { toolPopup = toolPopup == .add ? nil : .add }
@@ -730,6 +752,7 @@ struct WorkspaceView: View {
                 popupChoices([
                     ("camera", "Camera", false, true, { capture = Capture(picked: nil) }),
                     ("photo.on.rectangle", "Photos", false, true, { showPhotos = true }),
+                    ("folder", "Files", false, true, { showFiles = true }),
                 ], below: true, fromLeadingEdge: Theme.isPhone)
             }
         }

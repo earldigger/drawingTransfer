@@ -9,7 +9,8 @@ A small iPad app that tests the three things the Python prototype can't:
 3. **Color on the iPad** — images at Multiply 60 % (with auto levels),
    stacked as layers, opacity, and full screen.
 
-It is not the app: projects are kept on the iPad only (no iCloud), and the
+It is not the app: projects are kept on the iPad or in a folder picked in
+Files (e.g. iCloud Drive, shared with the iPhone and the Mac build), and the
 iPad's paint library is its own copy. Each project is saved as you work, and
 the one you had open reopens at launch; deleting the app deletes them. Names
 and defaults follow `docs/design/README.md`.
@@ -36,6 +37,30 @@ The Simulator runs it too, but has no camera: use **Photos** there.
 
 New `.swift` files dropped into `CanvasTransferTest/` are picked up by Xcode
 automatically.
+
+## Run it on a Mac (Mac Catalyst)
+
+The same app runs on a Mac as a Mac Catalyst app (macOS 14 or later), with
+the iPad's layout. It's meant for opening projects made on the iPad or
+iPhone, through iCloud Drive.
+
+1. Build **on the Mac that will run it** (an Intel Mac included): open the
+   project there in Xcode 16 or later, choose **My Mac (Mac Catalyst)** as the
+   run destination and press **Run** (⌘R). Signing is the same Team as above.
+   - A Debug build from another Mac only runs on that kind of Mac (an Apple
+     silicon build won't open on an Intel Mac). From another Mac, use
+     **Product → Archive**, then **Distribute App → Custom → Copy App**, and
+     copy the app over.
+2. In the Gallery, choose the projects folder and pick
+   **iCloud Drive › Canvas transfer projects** — the folder the iPad and
+   iPhone use. Don't move this Mac's own (empty) projects into it.
+3. Add images with **+ → Files** (e.g. one saved from the web to the
+   Desktop), or drag one in from a browser or the Finder.
+
+On the Mac the camera is an iPhone used as Continuity Camera if there is one,
+else a plugged-in camera, else the built-in one. The app isn't sandboxed on
+the Mac (there's no entitlements file), so it can read the chosen folder
+directly.
 
 ## What to try
 
@@ -188,7 +213,7 @@ automatically.
 | `Mixing.swift` | Lab D50, CIEDE2000, and the recipe search, as in the prototype's mixing.py |
 | `Model.swift` | Layer (look, placement), the session, canvas sizes |
 | `ImageOps.swift` | Upright photos, perspective correction, auto levels, rectangle detection |
-| `Camera.swift` | Live camera with detection overlay; Capture screen |
+| `Camera.swift` | Live camera with detection overlay (on the Mac: Continuity Camera or another camera); Capture screen |
 | `CornersScreen.swift` | Adjust corners (handles, loupe); the capture flow |
 | `PaintLibraryView.swift` | The Paint library: Paints table and editor, Palettes and editor |
 | `Paints.swift`, `paints.json` | Your paint library from the prototype, its stand-ins and whites; Import paints… |

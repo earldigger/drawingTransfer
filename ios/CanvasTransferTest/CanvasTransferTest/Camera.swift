@@ -75,7 +75,7 @@ final class CameraController: UIViewController {
     }
 
     private func configure() {
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
+        guard let device = Self.bestCamera(),
               let input = try? AVCaptureDeviceInput(device: device) else { return }
         session.beginConfiguration()
         session.sessionPreset = .photo
@@ -100,6 +100,20 @@ final class CameraController: UIViewController {
                 }
             }
         }
+    }
+
+    /// The back camera on iPad and iPhone. The Mac has none: an iPhone used as
+    /// Continuity Camera, else a plugged-in camera, else the built-in one.
+    static func bestCamera() -> AVCaptureDevice? {
+        #if targetEnvironment(macCatalyst)
+        let devices = AVCaptureDevice.DiscoverySession(deviceTypes: [.continuityCamera, .external, .builtInWideAngleCamera],
+                                                       mediaType: .video, position: .unspecified).devices
+        return devices.first { $0.deviceType == .continuityCamera }
+            ?? devices.first { $0.deviceType == .external }
+            ?? devices.first
+        #else
+        return AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
+        #endif
     }
 
     private func show(_ observation: VNRectangleObservation?) {
